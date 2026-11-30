@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import tempfile
 
+from build_coop_summary import build_coop_summary
 from packing import clean, day, digest, download, finish, normalize, output_path, pack, prepare
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +118,7 @@ def main():
             root = Path(work)
             staging = root / "site"
             prepare(ROOT, staging)
+            build_coop_summary(staging)
             sources = []
             packed = []
             combined_types = set()
