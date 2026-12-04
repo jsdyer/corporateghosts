@@ -22,6 +22,24 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(SimpleHTTPRequestHandler,direc
         assert 'telegraph' in page.locator('#example').inner_text()
         assert page.locator('#history').input_value() == 'false'
         assert page.get_by_text('Canada’s Business Registries ↗').get_attribute('href').startswith('https://ised-isde')
+        # Simulate a reader following a shared link and searching before the
+        # snapshot metadata arrives. Use an empty subset to avoid a full scan.
+        slow = browser.new_page()
+        held = []
+        slow.route('**/data/manifest.json*', lambda route: held.append(route))
+        with slow.expect_request('**/data/manifest.json*'):
+            slow.goto(base + '/#q=old&group=sample')
+        slow.locator('#query').fill('new search')
+        slow.select_option('#sort', 'name')
+        slow.locator('#query').press('Enter')
+        held[0].fulfill(json={'version':1,'count':1,'sources':[],'types':[],
+                              'groups':[{'id':'sample','label':'Sample','count':1,'shards':[]}]})
+        expect(slow.locator('#group')).to_be_enabled()
+        assert slow.locator('#query').input_value() == 'new search'
+        assert slow.locator('#sort').input_value() == 'name'
+        assert slow.locator('#group').input_value() == 'sample'
+        expect(slow.locator('#records')).to_contain_text('No records match')
+        slow.close()
         version = [0]
         requested_ids = []
         snapshot = json.loads((root/'dist/data/manifest.json').read_text())

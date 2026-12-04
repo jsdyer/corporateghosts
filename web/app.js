@@ -158,9 +158,19 @@ function render(data) {
   renderMap(data.rows);
 }
 
+// The filter options arrive with the manifest. Remember changes made by
+// Clear or an example while the selects are still disabled.
+let pendingFilters;
+function setFilters(subset, kind) {
+  if (group.disabled) pendingFilters = [subset, kind];
+  else {
+    group.value = subset;
+    type.value = kind;
+  }
+}
+
 function reset() {
-  group.value = "";
-  type.value = "";
+  setFilters("", "");
   sort.value = "best";
   query.value = "";
   browse = false;
@@ -178,14 +188,21 @@ $("clear").addEventListener("click", reset);
 $("prev").addEventListener("click", () => { currentPage--; search(true); });
 $("next").addEventListener("click", () => { currentPage++; search(true); });
 $("choices").append(...config.examples.map(item => button(item[0], () => {
-  group.value = item[2] || "";
-  type.value = "";
+  setFilters(item[2] || "", "");
   query.value = item[1];
   search();
   query.focus();
 })));
 
 async function init() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!query.value) query.value = (params.get("q") || "").slice(0, 180);
+  setFilters(params.get("group") || "", params.get("type") || "");
+  sort.value = params.get("sort") || "best";
+  if (sort.selectedIndex === -1) sort.value = "best";
+  browse = params.get("browse") === "1";
+
+
   const response = await fetch("./data/manifest.json");
   if (!response.ok) throw new Error(`Manifest request failed: HTTP ${response.status}`);
   manifest = await response.json();
@@ -201,13 +218,7 @@ async function init() {
   for (const item of manifest.types) type.add(new Option(item, item));
   type.disabled = false;
   group.disabled = false;
-  const params = new URLSearchParams(location.hash.slice(1));
-  query.value = (params.get("q") || "").slice(0, 180);
-  group.value = params.get("group") || "";
-  type.value = params.get("type") || "";
-  sort.value = params.get("sort") || "best";
-  if (sort.selectedIndex === -1) sort.value = "best";
-  browse = params.get("browse") === "1";
+  setFilters(...pendingFilters);
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.addEventListener("message", ({ data }) => {
     if (data.id !== latest) return;
