@@ -61,6 +61,7 @@ function explain() {
   byId('filter-field').hidden = true;
   filter.replaceChildren(new Option('All statuses',''));
   byId('filter-label').textContent = key === 'money' ? 'FINTRAC status' : 'Listed status';
+  byId('submit').toggleAttribute('data-federal', key === 'federal');
   byId('submit').textContent = key === 'federal' ? 'Open federal search' : 'Search';
   byId('results').hidden = key === 'federal';
   byId('federal').hidden = key === 'federal';

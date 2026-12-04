@@ -50,9 +50,17 @@ class RegionalTests(unittest.TestCase):
             root=Path(tmp)
             (root/'data').mkdir()
             prior=dict(source=regional.URLS['money'],count=1,checked='2026-01-02',rows=[['ns','Name','Expired',[]]])
-            with patch.object(regional,'urlopen',side_effect=[OSError(),OSError(),io.BytesIO(json.dumps(prior).encode())]):
+            with patch.object(regional,'SNAPSHOTS',root), patch.object(regional,'urlopen',side_effect=[OSError(),OSError(),io.BytesIO(json.dumps(prior).encode())]), patch('builtins.print'):
                 regional.refresh(root)
             item=json.loads((root/'data/regional.json').read_text())['money']
             self.assertTrue(item['retained'])
             self.assertEqual(item['checked'],'2026-01-02')
             self.assertNotIn('rows',item)
+
+
+    def test_validated_bootstrap_editions_survive_an_unavailable_published_site(self):
+        with patch.object(regional,'urlopen',side_effect=OSError()),patch('builtins.print'):
+            for key in regional.URLS:
+                copy=regional.retained(key,'regional-'+key+'.json')
+                self.assertTrue(copy['retained'])
+                self.assertGreater(copy['count'],0)

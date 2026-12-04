@@ -92,3 +92,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .regional summary { cursor:pointer; }
 .regional #paging { flex-wrap:wrap; }
 @media(min-width:790px){.controls:has(#region){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.regional .search-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; }
+.regional .search-row button { overflow-wrap:normal; }
+.regional .controls select { min-width:0; }
+@media(max-width:640px){
+  .regional .controls { grid-template-columns:minmax(0,1fr); gap:.45rem; }
+  .regional .controls select, .regional #term { font-size:1rem; }
+  .regional .hero .wrap { padding-block:.7rem; }
+  .regional .hero p:not(.eyebrow) { font-size:.9rem; }
+  .regional .workspace { padding-top:.85rem; }
+  .regional .search-row:has(#submit[data-federal]) { grid-template-columns:minmax(0,1fr); }
+}

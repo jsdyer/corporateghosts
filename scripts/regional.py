@@ -1,6 +1,7 @@
 """Small searchable extracts from three public releases. Never forward street addresses."""
 import csv
 import datetime as dt
+import gzip
 import hashlib
 import io
 import json
@@ -11,7 +12,8 @@ import time
 import zipfile
 from collections import defaultdict
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 PROVINCES = dict(ab="Alberta", bc="British Columbia", mb="Manitoba", nb="New Brunswick",
                  nl="Newfoundland and Labrador", ns="Nova Scotia", nt="Northwest Territories",
@@ -147,6 +149,32 @@ def collect(key, path):
                               count=len(rows), rows=rows))
 
 
+SNAPSHOTS = Path(__file__).resolve().parents[1] / 'snapshots'
+
+
+def fetch(url):
+    request = Request(url, headers={'User-Agent':'CoolCode Corporate Ghosts/1.0 (+https://coolcode.ca/corporateghosts/)'})
+    return urlopen(request, timeout=150)
+
+
+def retained(key, filename):
+    copies = []
+    try:
+        with urlopen(PUBLIC + filename, timeout=90) as previous:
+            copies.append(validate(key, json.load(previous)))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f'Published {key} fallback unavailable ({type(exc).__name__})')
+    bundled = SNAPSHOTS / (filename + '.gz')
+    if bundled.is_file():
+        with gzip.open(bundled, 'rt', encoding='utf-8') as stream:
+            copies.append(validate(key, json.load(stream)))
+    if not copies:
+        raise ValueError('No validated prior ' + key + ' edition')
+    data = max(copies, key=lambda item:item['checked'])
+    data['retained'] = True
+    return data
+
+
 def refresh(staging, inputs=None):
     summary = {}
     for key, url in URLS.items():
@@ -159,19 +187,18 @@ def refresh(staging, inputs=None):
                     path = Path(tmp) / key
                     for attempt in range(2):
                         try:
-                            with urlopen(url, timeout=150) as source, path.open('wb') as target:
+                            with fetch(url) as source, path.open('wb') as target:
                                 shutil.copyfileobj(source, target)
                             data = collect(key, path)
                             break
-                        except Exception:
-                            if attempt:
+                        except Exception as error:
+                            if attempt or (isinstance(error, HTTPError) and (error.code < 500 or error.headers.get('Retry-After'))):
                                 raise
                             time.sleep(3)
             except Exception as exc:
-                print(f'::warning::{key} refresh failed ({type(exc).__name__}). Checking earlier published edition.', flush=True)
-                with urlopen(PUBLIC + filename, timeout=90) as previous:
-                    data = validate(key, json.load(previous))
-                data['retained'] = True
+                reason = f'HTTP {exc.code}' if isinstance(exc, HTTPError) else type(exc).__name__
+                print(f'::warning::{key} refresh failed ({reason}). Checking dated fallbacks.', flush=True)
+                data = retained(key, filename)
         (staging / 'data' / filename).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n')
         summary[key] = {k:v for k,v in data.items() if k != 'rows'}
         print(key, data['count'], data['checked'], 'retained' if data['retained'] else 'checked', flush=True)
