@@ -78,6 +78,31 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(SimpleHTTPRequestHandler,direc
             route.fulfill(content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'fetched_at':'2026-11-25T12:0'+str(version[0])+':00Z','data':data}))
         page.route('**/api/corporateghosts/corporation?*',federal)
         page.goto(base+'/')
+        for width in (320,390,720,1024,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            panel=page.locator('#current-record').bounding_box()
+            number,kind,submit=[page.locator('#'+key).bounding_box() for key in ('live-id','live-kind','lookup')]
+            assert all(box['x'] >= panel['x']+14 and box['x']+box['width'] <= panel['x']+panel['width']-14
+                       and box['height'] >= 44 for box in (number,kind,submit))
+            if width >= 1024:
+                assert len({round(box['y']+box['height']) for box in (number,kind,submit)}) == 1
+            if width <= 390:
+                assert number['y'] < kind['y'] < submit['y']
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        page.set_viewport_size({"width":390,"height":844})
+        examples=page.locator('#lookup-examples button')
+        if examples.count():
+            assert examples.count()==2
+            assert not requested_ids
+            examples.first.click()
+            expect(page.locator('#live-kind')).to_have_value('corporation')
+            expect(page.locator('#lookup')).to_be_enabled()
+            assert requested_ids == [page.locator('#live-id').input_value()]
+            examples.last.click()
+            expect(page.locator('#live-kind')).to_have_value('business')
+            expect(page.locator('#lookup')).to_be_enabled()
+            assert len(requested_ids)==1  # No example BN in the simulated index.
+            page.select_option('#live-kind','auto')
         page.locator('#live-id').fill('1234567')
         page.locator('#lookup').click()
         page.locator('#live-name').get_by_text('Example Company <img>',exact=True).wait_for()

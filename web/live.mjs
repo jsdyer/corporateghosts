@@ -87,6 +87,17 @@ export async function lookupCorporation(id,type='corporation') {
     if(token===request)$('live-status').textContent=error.name==='TimeoutError'?'The current lookup timed out. Snapshot search and saved captures remain available.':error.message;
   }finally{if(token===request)$('lookup').disabled=false;}
 }
+const example=config.lookupExample;
+if (example && $('lookup-examples')) {
+  const panel=$('lookup-examples');
+  $('example-name').textContent='Try either number for '+example.name;
+  for (const [type,label] of [['corporation','corporation'],['business','CRA BN']]) {
+    const id=example[type];
+    const action=button('Look up '+label+' '+id,()=>lookupCorporation(id,type));
+    panel.querySelector('.chips').append(action);
+  }
+  panel.hidden=false;
+}
 $('live-form').onsubmit=event=>{event.preventDefault();lookupCorporation($('live-id').value,$('live-kind').value);};
 $('save-capture').onclick=()=>{if(!current)return;try{const next=addCapture(saved,current,config.maxSavedCaptures);const raw=JSON.stringify(next);if(raw.length>2_000_000)throw new Error('Saved captures exceed the device limit; export and clear older captures first.');localStorage.setItem(key,raw);saved=next;renderSaved();$('save-capture').disabled=true;$('live-status').textContent='Capture saved on this device with its original retrieval time.';}catch(error){$('live-status').textContent=error.message||'Device storage is unavailable.';}};
 $('export-capture').onclick=()=>{if(current)download({tool:'Corporate Ghosts',notice:'Registry evidence does not verify website ownership or trustworthiness.',capture:current},'corporateghosts-'+current.data.id+'.json');};
