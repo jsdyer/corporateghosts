@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import tempfile
 
+from regional import refresh
 from build_coop_summary import build_coop_summary
 from packing import clean, day, digest, download, finish, normalize, output_path, pack, prepare
 
@@ -65,7 +66,7 @@ def import_rows(path):
             date = day(date)
             details = [alt if alt != name else "", law, reason if reason != status else "", filing, day(meeting), business_number]
             lookup = normalize(name, alt, ref, business_number, law, status, reason, date, location)
-            rows.append([name, location, ref, status, date, details, None, lookup])
+            rows.append([name, location, ref, status, date, details, None, lookup, province.lower() if country in ("CA", "Canada") else ""])
     if len(rows) < 1000:
         raise ValueError(f"{path.name} appears incomplete ({len(rows):,} corporations).")
     return rows, types
@@ -119,6 +120,7 @@ def main():
             staging = root / "site"
             prepare(ROOT, staging)
             build_coop_summary(staging)
+            refresh(staging, args.inputs)
             sources = []
             packed = []
             combined_types = set()

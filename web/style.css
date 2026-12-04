@@ -81,3 +81,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .coop-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .coop-table :is(th, td) { padding: .5rem .65rem; border-bottom: 1px solid #ccd5cc; }
 .coop-table td { white-space: nowrap; }
+
+.regional .hero .wrap { padding-block: 1.25rem; }
+.regional .hero h1 { font-size: clamp(2rem, 4vw, 3.65rem); }
+.regional .hero p:not(.eyebrow) { max-width: 76ch; }
+.regional .routes { display:flex; flex-wrap:wrap; gap:.35rem 1.1rem; margin-bottom:0; }
+.regional .record, .regional button { overflow-wrap:anywhere; }
+.regional .record { padding:.9rem 1rem; margin:.65rem 0; }
+.regional .record h3, .regional .record p { margin:0 0 .35rem; }
+.regional summary { cursor:pointer; }
+.regional #paging { flex-wrap:wrap; }
+@media(min-width:790px){.controls:has(#region){grid-template-columns:repeat(4,minmax(0,1fr))}}

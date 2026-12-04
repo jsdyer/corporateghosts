@@ -1,17 +1,30 @@
 <!doctype html>
-<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BC Business and Nova Scotia Co-op Register Search · CoolCode</title><meta name="description" content="Search business registrations in British Columbia and co-operative records in Nova Scotia, with links to participating provincial registries."><link rel="canonical" href="https://coolcode.ca/corporateghosts/provinces.html"><link rel="stylesheet" href="./style.css"><script type="module" src="./provinces.mjs"></script></head>
-<body><header><div class="wrap mast"><a class="brand" href="./">← Corporate Ghosts</a><a href="https://coolcode.ca/">CoolCode.ca</a></div></header>
-<section class="hero"><div class="wrap hero-inner"><div><h1>BC business and Nova Scotia co-op registers</h1><p>Find a BC registration or a Nova Scotia co-operative. Use the official registries below for other businesses and provinces.</p><p><a href="./ns-housing-coops.html">Browse Nova Scotia housing co-ops by community</a></p></div></div></section>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canadian business records by province and territory · Corporate Ghosts</title>
+<meta name="description" content="Find official registry links across Canada. Search BC registrations, Alberta non-profits, Québec and Nova Scotia co-ops, and money services businesses by jurisdiction.">
+<link rel="canonical" href="https://coolcode.ca/corporateghosts/provinces.html"><link rel="stylesheet" href="./style.css"><script type="module" src="./provinces.mjs"></script></head>
+<body class="regional"><header><div class="wrap mast"><a class="brand" href="./">← Corporate Ghosts</a><a href="https://coolcode.ca/">CoolCode.ca</a></div></header>
+<section class="hero"><div class="wrap"><h1>Find a business by province</h1>
+<p>Choose a province or territory to see which records you can search here. For other companies, follow the official registry link. Some registries charge for details.</p></div></section>
 <main class="wrap workspace"><section class="panel search-panel"><form id="regional-form" role="search">
-<div class="controls"><label>Registry<select id="province"><option value="bc">British Columbia · OrgBook</option><option value="ns">Nova Scotia · co-operatives</option></select></label>
-<label id="status-field">BC registration<select id="history"><option value="true">Historical</option><option value="false">Current</option></select></label></div>
-<label for="term">Name, CRA business number or registry ID</label><div class="search-row"><input type="search" id="term" maxlength="120" autocomplete="off"><button type="submit">Search</button></div>
-<p id="scope" class="hint"></p><div class="chips"><button type="button" id="example"></button></div></form></section>
-<section><h2>Registration results</h2><p id="result-status" role="status"></p><div id="matches"></div>
-<nav id="paging" hidden aria-label="Provincial results pages"><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></nav></section>
-<section class="panel note"><h2>Other company registrations</h2>
-<p>Search all Nova Scotia businesses and societies by name or registry ID in <a href="https://rjsc.novascotia.ca/">RJSC Connect ↗</a>. Choose active or inactive status there. <a href="https://www.novascotia.ca/search-business-or-non-profit-information-filed-registry-joint-stock-companies">Nova Scotia’s search instructions ↗</a></p>
-<p>For Alberta, British Columbia, Manitoba, Nova Scotia, Ontario, Québec and Saskatchewan, use <a href="https://ised-isde.canada.ca/cbr-rec/en/">Canada’s Business Registries ↗</a>. The national service asks visitors to accept its terms. Search there by name, business number or registry ID.</p>
-<p><a href="./">Search the federal register in Corporate Ghosts ↗</a></p>
-<h2>Data sources</h2><p><a href="https://orgbook.gov.bc.ca/">OrgBook BC ↗</a> receives your BC search term when you submit it. Current and historical registrations are separate searches. The NS directory searches a downloaded edition locally. <a href="https://data.novascotia.ca/d/k29k-n2db">NS co-operative register ↗</a> · <a href="https://novascotia.ca/opendata/licence.asp">Open Government Licence – Nova Scotia ↗</a></p></section>
+<div class="controls"><label>Province or territory<select id="province"></select></label>
+<label>Records to search<select id="source"></select></label>
+<label id="status-field">BC registration<select id="history"><option value="false">Current</option><option value="true">Historical</option></select></label>
+<label id="filter-field" hidden><span id="filter-label">Listed status</span><select id="filter"><option value="">All statuses</option></select></label></div>
+<p id="scope" class="hint"></p>
+<label id="term-label" for="term">Name or number</label><div class="search-row"><input type="search" id="term" maxlength="120" autocomplete="off"><button id="submit" type="submit">Search</button></div>
+<div class="chips"><button type="button" id="example" hidden></button></div></form>
+<p class="routes"><a id="official"></a> <a id="federal"></a> <a id="housing" href="./ns-housing-coops.html" hidden>Housing co-ops by community</a></p></section>
+<section id="results"><h2>Search results</h2><p id="result-status" role="status"></p><div id="matches"></div>
+<nav id="paging" hidden aria-label="Results pages"><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></nav></section>
+<section class="panel note"><h2>Coverage and sources</h2>
+<p>A missing match here tells you only what was in that collection. Check the official registry for current legal status. Federal office location and jurisdiction of incorporation can differ.</p>
+<p><a href="https://ised-isde.canada.ca/cbr-rec/en/">Canada’s Business Registries ↗</a> also searches participating registries. For Nova Scotia companies and societies, use <a href="https://rjsc.novascotia.ca/">RJSC Connect ↗</a>.</p>
+<details><summary>Sources, dates and reuse</summary>
+<p><a href="https://orgbook.gov.bc.ca/">OrgBook BC</a> receives your BC registration query on search. The downloaded collections are searched on this device. Your search text appears in the page link.</p>
+<p><a href="https://data.novascotia.ca/d/k29k-n2db">Nova Scotia co-operative register</a> · <a href="https://novascotia.ca/opendata/licence.asp">Open Government Licence – Nova Scotia</a>.</p>
+<p>Adapted from the Government of Alberta’s <a href="https://open.alberta.ca/opendata/bcc15e72-fe46-4215-8de0-33951662465e">Alberta Non-Profit Listing</a>. Postal codes omitted. <a href="https://open.alberta.ca/licence">Open Government Licence – Alberta</a>.</p>
+<p>Québec co-operative extract by Jeffrey Dyer. Names and registration dates and statuses joined by NEQ from the <a href="https://donneesquebec.ca/recherche/dataset/registre-des-entreprises">Registraire des entreprises du Québec</a>. This adapted extract is shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+<p>Money services records are a partial, unofficial copy of the <a href="https://fintrac-canafe.canada.ca/msb-esm/reg-eng">FINTRAC Money Services Business Registry</a> for non-commercial use. Only entries naming a Canadian province or territory as the jurisdiction of incorporation are included. A record naming several appears under each. Registration with FINTRAC carries no endorsement or licence.</p>
+<p><a href="./data/regional.json">Download dates and source files</a></p></details></section>
 </main></body></html>

@@ -30,12 +30,13 @@
         <div class="search-row"><input type="search" id="query" placeholder="Legal name, corporation number or CRA business number" maxlength="180" autocomplete="off"><button type="button" id="clear">Clear</button></div>
       </form>
       <p class="hint">Know the number? <a href="#live-id">Look up the current federal record</a>.</p>
-      <p class="hint">Search provincial records in <a href="./provinces.html?province=bc">British Columbia registrations</a> · <a href="./provinces.html?province=ns">Nova Scotia co-operatives</a> · <a href="./ns-housing-coops.html">Housing co-ops by community</a> · <a href="https://ised-isde.canada.ca/cbr-rec/en/">Other participating provinces</a>.</p>
+      <p class="hint"><a href="./provinces.html">Search provincial and territorial records</a> · <a href="./ns-housing-coops.html">Nova Scotia housing co-ops by community</a></p>
       <p id="number-guidance" class="hint" hidden></p>
       <div class="chips" id="choices" aria-label="Suggested searches"></div>
       <div class="controls">
         <label>Register subset<select id="group" disabled><option value="">All four subsets</option></select></label>
         <label>Published status<select id="type" disabled><option value="">All statuses</option></select></label>
+        <label>Federal office location<select id="region"><option value="">All locations</option></select></label>
         <label>Sort results<select id="sort"><option value="best">Best match</option><option value="name">Name A–Z</option><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
       </div>
     </section>
@@ -59,7 +60,7 @@
     </div>
     <section class="panel" id="current-record" aria-labelledby="live-heading">
       <p class="eyebrow">CURRENT FEDERAL RECORD</p><h2 id="live-heading">Check a corporation or CRA business number</h2>
-      <p>Enter a federal corporation number or a nine-digit CRA business number (BN). A BN is matched to its published federal corporation number before requesting current details. Use the provincial links by the name search for BC registrations and Nova Scotia co-operatives.</p>
+      <p>Enter a federal corporation number or a nine-digit CRA business number (BN). A BN is matched to its published federal corporation number before requesting current details. For other businesses, try the <a href="./provinces.html">provincial and territorial search</a>.</p>
       <form id="live-form" class="search-row"><label for="live-id">Corporation number or CRA business number<input id="live-id" maxlength="40" placeholder="Federal number or 9-digit CRA BN" autocomplete="off" required></label><label for="live-kind">Number type<select id="live-kind"><option value="auto">Detect automatically</option><option value="business">CRA business number</option><option value="corporation">Federal corporation number</option></select></label><button id="lookup" type="submit">Look up current record</button></form><p class="hint">Nine digits are treated as a CRA business number. Spaces, hyphens and CRA program-account suffixes such as RC0001 are accepted. Select Federal corporation number to override detection.</p>
       <p id="live-status" role="status" aria-live="polite"></p><div id="live-matches" class="hint"></div>
       <p class="hint">A legal registration does not prove a website belongs to that business, operates honestly, or is currently trading. A missing federal match may be registered provincially or under separate financial legislation.</p>

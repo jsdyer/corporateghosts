@@ -22,6 +22,31 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(SimpleHTTPRequestHandler,direc
         assert 'telegraph' in page.locator('#example').inner_text()
         assert page.locator('#history').input_value() == 'false'
         assert page.get_by_text('Canada’s Business Registries ↗').get_attribute('href').startswith('https://ised-isde')
+        page.set_viewport_size({"width":320,"height":800})
+        page.select_option('#province','ab')
+        expect(page.locator('#filter')).to_be_visible(timeout=15000)
+        page.click('#example')
+        expect(page.locator('#matches')).to_contain_text('CURLING')
+        page.select_option('#filter','Active')
+        expect(page.locator('#matches')).to_contain_text('Active')
+        assert 'status=Active' in page.url
+        page.reload()
+        expect(page.locator('#filter')).to_have_value('Active')
+        page.goto(base+'/provinces.html?province=qc&q=habitation+Joliette')
+        expect(page.locator('#matches')).to_contain_text('NEQ')
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        page.select_option('#province','on')
+        expect(page.locator('#matches')).to_contain_text('FINTRAC status')
+        page.click('#next')
+        expect(page.locator('#page')).to_contain_text('Page 2')
+        page.select_option('#province','yt')
+        expect(page.locator('#submit')).to_have_text('Open federal search')
+        page.fill('#term','Whitehorse')
+        page.click('#submit')
+        expect(page.locator('#region')).to_have_value('yt')
+        expect(page.locator('#query')).to_have_value('Whitehorse')
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        page.set_viewport_size({"width":390,"height":844})
         # Simulate a reader following a shared link and searching before the
         # snapshot metadata arrives. Use an empty subset to avoid a full scan.
         slow = browser.new_page()
@@ -88,7 +113,7 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(SimpleHTTPRequestHandler,direc
         # A provincial search starts with current registrations and exposes the BN.
         page.route('https://orgbook.gov.bc.ca/api/v4/search/topic?*',lambda route:route.fulfill(content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps({'total':1,'page_size':10,'results':[{'source_id':'BC0000001','inactive':False,'names':[{'type':'entity_name','text':'Example BC Company'},{'type':'business_number','text':'987654321'}],'attributes':[]}]})))
         with page.expect_navigation(): bc_link.click()
-        expect(page.locator('#result-status')).to_contain_text('1 matching records')
+        expect(page.locator('#result-status')).to_contain_text('1 matching record')
         assert page.locator('#history').input_value() == 'false'
         assert 'CRA business number 987654321' in page.locator('#matches').inner_text()
         assert page.locator('#matches a').get_attribute('href') == 'https://orgbook.gov.bc.ca/entity/BC0000001'

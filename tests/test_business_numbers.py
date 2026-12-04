@@ -35,7 +35,14 @@ class BusinessNumberTests(unittest.TestCase):
         self.assertEqual(rows[0][5][5], "100000000")
         self.assertIn("100000000", rows[0][7].split())
         self.assertNotIn("Excluded source address", json.dumps(rows))
-        self.assertEqual(len(rows[0]), 8)
+        self.assertEqual(len(rows[0]), 9)
+
+    def test_region_uses_the_published_canadian_field(self):
+        raw = self.records()
+        raw[0].update({"Province/territory":"BC", "Country":"CA"})
+        raw[1].update({"Province/territory":"BC", "Country":"US"})
+        rows, _ = self.load(raw)
+        self.assertEqual([r[8] for r in rows[:2]], ["bc", ""])
 
     def test_blank_number_does_not_invent_an_identifier(self):
         raw = self.records()

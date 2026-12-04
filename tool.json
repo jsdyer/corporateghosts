@@ -1,7 +1,7 @@
 {
   "id": "corporateghosts",
   "title": "Corporate Ghosts",
-  "description": "Search Canadian corporation names and CRA business numbers, check current federal records, and compare saved captures.",
+  "description": "Search federal corporations by name, business number or office province. Explore selected provincial registrations, co-ops, non-profits and money services records.",
   "category": "disclosures",
   "tags": [
     "company",
@@ -10,7 +10,11 @@
     "legal",
     "directors",
     "filings",
-    "business verification"
+    "business verification",
+    "co-operatives",
+    "non-profits",
+    "provincial registries",
+    "FINTRAC"
   ],
   "icon": "building-2",
   "url": "/corporateghosts/",
@@ -19,7 +23,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Daily federal name/BN snapshots, on-demand federal API details, live current/historical BC OrgBook search and NS co-operative records have distinct coverage.",
+    "detail": "Daily federal index and regional extracts, live federal and BC lookups, and a separately dated Nova Scotia co-operative list. Regional coverage varies by source.",
     "cadence": "Daily",
     "probes": [
       {
@@ -46,6 +50,51 @@
             "count"
           ],
           "unit": "co-operatives"
+        }
+      },
+      {
+        "label": "Alberta non-profits",
+        "url": "https://coolcode.ca/corporateghosts/data/regional.json",
+        "path": [
+          "alberta",
+          "checked"
+        ],
+        "count_at": {
+          "path": [
+            "alberta",
+            "count"
+          ],
+          "unit": "listings"
+        }
+      },
+      {
+        "label": "Québec co-operatives",
+        "url": "https://coolcode.ca/corporateghosts/data/regional.json",
+        "path": [
+          "quebec",
+          "checked"
+        ],
+        "count_at": {
+          "path": [
+            "quebec",
+            "count"
+          ],
+          "unit": "co-operatives"
+        }
+      },
+      {
+        "label": "FINTRAC by jurisdiction",
+        "url": "https://coolcode.ca/corporateghosts/data/regional.json",
+        "path": [
+          "money",
+          "checked"
+        ],
+        "count_at": {
+          "path": [
+            "money",
+            "count"
+          ],
+          "unit": "jurisdiction listings"
         }
       }
     ]

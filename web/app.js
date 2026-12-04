@@ -1,3 +1,4 @@
+import { regions } from "./regions.mjs";
 import { lookupCorporation } from "./live.mjs";
 import { config } from "./config.js";
 import { businessSearchTerm } from "./identifiers.mjs";
@@ -8,6 +9,8 @@ const dateText = value => value ? new Date(value.length === 10 ? value + "T12:00
 const query = $("query");
 const group = $("group");
 const type = $("type");
+const region = $("region");
+for (const [code, [name]] of Object.entries(regions)) region.add(new Option(name, code));
 const sort = $("sort");
 
 let manifest;
@@ -49,7 +52,7 @@ function renderMap(rows) {
 
 function saveLocation() {
   const state = new URLSearchParams();
-  for (const [key, value] of [["q",query.value.trim()],["group", group.value],["type",type.value],["sort",sort.value !== "best" ? sort.value : ""],["browse",browse ? "1" : ""]]) {
+  for (const [key, value] of [["q",query.value.trim()],["group", group.value],["type",type.value],["region",region.value],["sort",sort.value !== "best" ? sort.value : ""],["browse",browse ? "1" : ""]]) {
     if (value) state.set(key, value);
   }
   const hash = state.toString();
@@ -91,14 +94,14 @@ function search(keepPage = false) {
     bc.href="./provinces.html?"+new URLSearchParams({province:"bc",q:number,historical:"false"});
     guidance.append("This index covers federal corporations. For a provincial business: ",bc,". ",button("Match this BN to a current federal record",()=>{lookupCorporation(number,"business");$("current-record").scrollIntoView({behavior:"smooth"});}));
   }
-  const allowed = q.length >= 2 || group.value || type.value || browse;
+  const allowed = q.length >= 2 || group.value || type.value || region.value || browse;
   latest++;
   saveLocation();
   if (!allowed) return renderIntro();
   const selected = manifest.groups.filter(item => !group.value || group.value === item.id);
   $("status").textContent = "Searching the compiled index…";
   worker.postMessage({
-    id: latest, query: q.length >= 2 ? q : "", type: type.value, sort: sort.value, page: currentPage,
+    id: latest, region: region.value, query: q.length >= 2 ? q : "", type: type.value, sort: sort.value, page: currentPage,
     shards: selected.flatMap(item => item.shards),
   });
 }
@@ -152,7 +155,7 @@ function render(data) {
   }));
   if (!data.total) {
     const empty = create("div", null, "panel empty");
-    empty.append(create("h3", "No records match"), create("p", businessSearchTerm(query.value) ? "No federal snapshot match. A CRA business number may belong to a provincial business; use the British Columbia link above or another official provincial register." : "Try fewer words or clear the filters."), button("Clear filters", reset));
+    empty.append(create("h3", "No records match"), create("p", businessSearchTerm(query.value) ? "No federal snapshot match with these filters. A CRA business number may belong to a provincial business; use the British Columbia link above or another official provincial register." : "Try fewer words or clear the filters."), button("Clear filters", reset));
     root.append(empty);
   }
   renderMap(data.rows);
@@ -172,6 +175,7 @@ function setFilters(subset, kind) {
 function reset() {
   setFilters("", "");
   sort.value = "best";
+  region.value = "";
   query.value = "";
   browse = false;
   search();
@@ -182,13 +186,14 @@ query.addEventListener("input", () => {
   clearTimeout(timer);
   timer = setTimeout(search, 130);
 });
-for (const control of [group,type,sort]) control.addEventListener("change", () => search());
+for (const control of [group,type,sort,region]) control.addEventListener("change", () => search());
 $("search-form").addEventListener("submit", event => { event.preventDefault(); search(); });
 $("clear").addEventListener("click", reset);
 $("prev").addEventListener("click", () => { currentPage--; search(true); });
 $("next").addEventListener("click", () => { currentPage++; search(true); });
 $("choices").append(...config.examples.map(item => button(item[0], () => {
   setFilters(item[2] || "", "");
+  region.value = "";
   query.value = item[1];
   search();
   query.focus();
@@ -198,6 +203,7 @@ async function init() {
   const params = new URLSearchParams(location.hash.slice(1));
   if (!query.value) query.value = (params.get("q") || "").slice(0, 180);
   setFilters(params.get("group") || "", params.get("type") || "");
+  region.value = Object.hasOwn(regions, params.get("region")) ? params.get("region") : "";
   sort.value = params.get("sort") || "best";
   if (sort.selectedIndex === -1) sort.value = "best";
   browse = params.get("browse") === "1";
